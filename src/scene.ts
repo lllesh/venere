@@ -426,7 +426,7 @@ export class HoloApp {
     const aspect = width / height;
     const hHalfTan = Math.tan(vFov / 2) * aspect;
     // Account for cloth width + depth projection so left/right edges breathe cleanly
-    const requiredDist = (size.x * 0.56 + size.z * 0.2) / Math.max(hHalfTan, 0.1);
+    const requiredDist = (size.x * 0.68 + size.z * 0.28) / Math.max(hHalfTan, 0.1);
     const dist = Math.min(this.controls.maxDistance - 1, Math.max(baseDist, requiredDist));
 
     this.controls.target.copy(center);
