@@ -422,8 +422,8 @@ export default function App() {
     // startup assets: cloth poster + bump map, with combined download
     // progress driving the loader; the cloth stays hidden until both land
     const assets = [
-      { url: '/holo-bg-2.jpg', loaded: 0, total: 0, done: false },
-      { url: '/bump-scratches.jpg', loaded: 0, total: 0, done: false },
+      { url: './venus.jpg', loaded: 0, total: 0, done: false },
+      { url: './bump-scratches.jpg', loaded: 0, total: 0, done: false },
     ];
     const report = () => {
       const total = assets.reduce((s, a) => s + a.total, 0);
@@ -615,7 +615,11 @@ export default function App() {
           />,
           bumpAnchor,
         )}
-      <DialRoot position="top-right" defaultOpen productionEnabled />
+      <DialRoot
+        position="top-right"
+        defaultOpen={typeof window !== 'undefined' ? window.innerWidth >= 768 : true}
+        productionEnabled
+      />
       {!loaderGone && <Loader percent={loadPercent} hiding={assetsReady} />}
     </>
   );

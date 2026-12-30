@@ -394,7 +394,44 @@ export class HoloApp {
     this.surface.setClothImage(img);
     if (this.surface.setAspect(aspect)) this.rebindSurfaceTexture();
     this.buildCloth(aspect);
+    this.fitResponsiveCamera();
     this.onImagesChanged?.();
+  }
+
+  /**
+   * Keep the exact BAKED_POSE framing on desktop, while centering and pulling
+   * back smoothly on portrait/mobile viewports so landscape artworks never clip.
+   */
+  private fitResponsiveCamera() {
+    const width = this.host.clientWidth || window.innerWidth;
+    const height = this.host.clientHeight || window.innerHeight;
+    if (width >= 768 || width === 0 || height === 0) return;
+
+    this.clothGeometry.computeBoundingBox();
+    const box = this.clothGeometry.boundingBox;
+    if (!box) return;
+
+    const center = new THREE.Vector3();
+    const size = new THREE.Vector3();
+    box.getCenter(center);
+    box.getSize(size);
+
+    const baseCam = new THREE.Vector3(...BAKED_POSE.camera);
+    const baseTarget = new THREE.Vector3(...BAKED_POSE.target);
+    const offset = baseCam.sub(baseTarget);
+    const baseDist = offset.length();
+    const dir = offset.normalize();
+
+    const vFov = THREE.MathUtils.degToRad(this.camera.fov);
+    const aspect = width / height;
+    const hHalfTan = Math.tan(vFov / 2) * aspect;
+    // Account for cloth width + depth projection so left/right edges breathe cleanly
+    const requiredDist = (size.x * 0.56 + size.z * 0.2) / Math.max(hHalfTan, 0.1);
+    const dist = Math.min(this.controls.maxDistance - 1, Math.max(baseDist, requiredDist));
+
+    this.controls.target.copy(center);
+    this.camera.position.copy(center).addScaledVector(dir, dist);
+    this.controls.update();
   }
 
   clearImages() {
